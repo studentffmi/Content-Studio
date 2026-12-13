@@ -1,37 +1,39 @@
 # Content Studio
 
-Private personal content planner. The GitHub Pages frontend is public; all planner records are stored in Firestore, never in this repository.
+[Відкрити планер](https://studentffmi.github.io/Content-Studio/) · [Консоль Firebase](https://console.firebase.google.com/project/studio-planer-d17bb/overview)
 
-## Setup
+Публічно доступна сторінка входу. Записи зберігаються у Firestore. Відкрити планер може власниця після входу через Google та перевірки доступу сервером. Сеанс прив’язаний до вкладки, постійний дисковий кеш Firestore вимкнено. Для входу й синхронізації потрібен інтернет.
 
-1. Create a dedicated Firebase project (Spark plan is sufficient for typical personal use), register a Web app, and enable Google as the only Authentication sign-in provider.
-2. In Authentication → Settings → Authorized domains add `studentffmi.github.io`.
-3. Create Cloud Firestore in production mode. Publish the restrictive rules below **before** configuring the public frontend. Replace OWNER_EMAIL with the owner's exact verified Google address in Firebase Console only. Never use test-mode rules.
-4. Test that an unauthenticated request and a different verified Google address cannot read or write any planner records. Test that the owner can read/write under their own UID only.
-5. Edit `config.js`: replace null with the Firebase Web app configuration object from Project settings → General → Your apps. Web config is public by design; do not add service account credentials.
-6. In GitHub Settings → Pages choose Deploy from a branch, main / (root). Open https://studentffmi.github.io/Content-Studio/ once deployment succeeds.
-7. Sign in with the allowed account. Choose the starting date and import the privately delivered JSON with the original 30-day plan. Do not commit that file.
-8. In iPhone Safari, use Share → Add to Home Screen. Popup sign-in and standalone mode need testing on the actual device. Internet is required; private data is not persistently cached by the app.
+## Як імпортувати план
 
-## Firestore rules
+1. Увійди через Google дозволеним обліковим записом.
+2. У налаштуваннях вибери перший день плану та натисни «Імпортувати JSON».
+3. Вибери приватний файл і перевір кількість записів та дати перед підтвердженням. Якщо файлом уже користувалася, повторний імпорт створить дублікати.
 
+Для резервної копії вибери «Резервна копія». Дати з резервної копії зберігаються під час імпорту. Файл містить тексти, зберігай його приватно. У разі одночасної зміни одного запису з двох пристроїв збережеться остання версія.
+
+## Конфігурація
+
+- Вебзастосунок `content studio` зареєстровано в проєкті `studio-planer-d17bb`. Публічна вебконфігурація міститься в [config.js](./config.js). Не додавай до репозиторію ключі сервісних акаунтів, адресу власниці або JSON із планом.
+- У Firebase Authentication увімкнено Google. Для GitHub Pages дозволено домен `studentffmi.github.io`.
+- База Cloud Firestore Standard `(default)` розташована в регіоні `europe-central2` (Варшава). Записи лежать за шляхом `studios/{uid}/items/{itemId}`.
+- [Правила Firestore](./firestore.rules) перевіряють провайдера Google, підтверджену адресу, UID у шляху, дозволені поля і час запису. Інший акаунт може пройти автентифікацію в Google, але отримає відмову у доступі до планера.
+- Приватний документ `settings/owner` має рядкове поле `email` із точною дозволеною адресою. Лише адміністратор може налаштувати його у Firebase. Без цього документа доступ закрито. Для додаткової прив’язки до одного UID можна додати рядкове поле `uid` зі значенням з Authentication → Users після перевірки першого входу.
+- GitHub Pages використовує гілку `main`, каталог `/ (root)`. Правила Firestore розгортаються окремо від сайту.
+
+## Тести
+
+Для тестів потрібні Node.js 24, npm, Java 21 і Google Chrome. Тести використовують локальні емулятори Auth і Firestore та вигадані записи.
+
+```sh
+node --test tests/planner.test.mjs
+npm install --ignore-scripts --no-save --no-package-lock @firebase/rules-unit-testing@latest playwright-core@latest
+npx -y firebase-tools@latest emulators:exec --only firestore,auth --project demo-content-studio "node --test --test-concurrency=1 tests/firestore.test.mjs tests/browser.test.mjs"
 ```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /studios/{uid}/items/{itemId} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == uid
-        && request.auth.token.email_verified == true
-        && request.auth.token.email == 'OWNER_EMAIL'
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
-    }
-  }
-}
+
+GitHub Actions також запускає тести під час зміни коду або правил. Щоб після перевірки змін оновити правила в робочій базі, використовуй авторизований Firebase CLI.
+
+```sh
+npx -y firebase-tools@latest deploy --project studio-planer-d17bb --only firestore:rules --dry-run
+npx -y firebase-tools@latest deploy --project studio-planer-d17bb --only firestore:rules
 ```
-
-Everything else is denied by default. To pin the owner to a specific immutable Firebase UID as well, add an equality check against the UID shown in Authentication → Users after the owner first signs in.
-
-Other Google accounts may be able to authenticate with Firebase itself, but must never receive access to the planner records. This frontend checks server-side access before showing the workspace.
-
-Records are synced through Firestore. Concurrent edits to the same item use last-write-wins; backups are manual JSON exports. Import adds records (repeat import creates duplicates). No private content is included in this repository.
