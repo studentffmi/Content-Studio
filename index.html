@@ -3,37 +3,171 @@
 <style>
 :root{--bg:#f6f1ea;--card:#fffdf9;--ink:#211e1d;--accent:#651e31;--line:#ddd3ca;--muted:#746b65}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1}h1{font-size:clamp(36px,7vw,64px);margin:16px 0}h2{font-size:28px;margin:8px 0}h1 em{color:var(--accent)}p{margin:8px 0 16px}small,.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.19em;text-transform:uppercase;font-weight:600}main{max-width:1100px;margin:auto;padding:24px 20px calc(90px + env(safe-area-inset-bottom))}button,input,select,textarea{font:inherit;color:inherit}button{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:9px 14px;background:var(--card);cursor:pointer}button:disabled{opacity:.5;cursor:default}.primary{background:var(--accent);color:white;border-color:var(--accent)}.danger{color:#a11f32}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:16px}textarea{resize:vertical;min-height:110px}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}.login{max-width:430px;margin:12vh auto 0;text-align:center;padding:30px}.login button{width:100%}.status{min-height:24px;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--card);padding:14px;border:1px solid var(--line);border-radius:12px}.stat b{display:block;font:30px Georgia;color:var(--accent)}.stat small{font-size:11px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}.calendar button{padding:5px 0;min-height:48px}.calendar .active{background:var(--accent);color:white}.calendar small{display:block;font-size:10px;color:inherit}.calendar .weekday{text-align:center;font-size:11px;color:var(--muted)}.content{white-space:pre-wrap;overflow-wrap:anywhere}.pill{font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:20px;color:var(--accent)}.toolbar>*{flex:1;min-width:100px}.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:4}.nav button{flex:1;max-width:180px}.editor{max-width:650px}dialog{border:1px solid var(--line);border-radius:16px;padding:20px;width:min(94vw,620px);max-height:85dvh;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#211e1d88}[hidden]{display:none!important}.error{color:#9b2032}.scroll{scroll-margin-top:12px}header{border-bottom:1px solid var(--line);padding-bottom:12px}progress{width:100%;accent-color:var(--accent)}@media(max-width:480px){main{padding:16px 12px calc(90px + env(safe-area-inset-bottom))}.card{padding:14px}.stat{padding:9px}.stat b{font-size:24px}.login{margin-top:7vh}.nav button{font-size:13px;padding:8px}.toolbar>*{min-width:120px}} 
 </style></head><body><main>
-<section id="gate" class="card login"><div class="eyebrow">Private workspace</div><h1>Content <em>Studio</em></h1><p>Персональний контент-планер</p><button id="login" class="primary" disabled>Увійти через Google</button><p id="gateMsg" class="status muted" role="status">Завантаження…</p><small>Доступ лише для власниці. Контент зберігається у захищеній базі.</small></section>
+<section id="gate" class="card login"><div class="eyebrow">Private workspace</div><h1>Content <em>Studio</em></h1><p>Персональний контент-планер</p><button id="login" class="primary" disabled>Увійти через Google</button><p id="gateMsg" class="status muted" role="status">Завантаження…</p><small>Доступ лише для власниці. Перевірка відбувається під час входу.</small></section>
 <section id="app" hidden><header class="row spread"><div class="eyebrow">Content Studio / Private</div><button id="logout">Вийти</button></header><h1>Твій <em>контент</em></h1><p id="sync" class="status muted" role="status"></p>
 <div class="stats"><div class="stat"><b id="posts">0</b><small>Рілси / дописи</small></div><div class="stat"><b id="stories">0</b><small>Сторіс</small></div><div class="stat"><b id="progress">0%</b><small>Опубліковано</small></div></div>
 <section class="card scroll" id="calendarSection"><div class="row spread"><button id="prev" aria-label="Попередній місяць">‹</button><h2 id="month"></h2><button id="next" aria-label="Наступний місяць">›</button></div><div id="calendar" class="calendar"></div><div class="row"><button id="today">Сьогодні</button><button id="all">Увесь місяць</button></div></section>
 <div class="row toolbar"><select id="filter" aria-label="Тип контенту"><option value="">Усі типи</option><option value="reel">Рілси</option><option value="post">Дописи</option><option value="story">Сторіс</option><option value="note">Нотатки</option></select><input id="search" type="search" placeholder="Пошук" aria-label="Пошук"></div>
 <section id="itemsSection" class="scroll"><div class="row spread"><h2 id="listTitle">Контент</h2><button id="add" class="primary">+ Створити</button></div><div id="items"></div></section>
-<section class="card scroll" id="settings"><h2>Налаштування</h2><p class="muted">Імпортуй приватний файл із готовим контентом. Дати буде розраховано від обраного дня. Дані зберігаються у хмарі.</p><label for="start">Дата початку 30-денного плану</label><input id="start" type="date"><div class="row" style="margin-top:12px"><button id="importBtn">Імпортувати JSON</button><button id="exportBtn">Резервна копія</button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="muted">Імпорт додає записи, не видаляючи наявні. Повторний імпорт створить дублікати.</p><p class="muted">На iPhone: Safari → Поширити → На початковий екран. Для авторизації та даних потрібен інтернет.</p></section>
+<section class="card scroll" id="settings"><h2>Налаштування</h2><p class="muted">Імпортуй приватний файл із готовим контентом. Дати буде розраховано від обраного дня. Дані зберігаються у хмарі.</p><label for="start">Дата початку 30-денного плану</label><input id="start" type="date"><div class="row" style="margin-top:12px"><button id="importBtn">Імпортувати JSON</button><button id="exportBtn">Резервна копія</button></div><p id="importStatus" role="status" class="muted"></p><input type="file" id="file" accept=".json,application/json" hidden><p class="muted">Імпорт додає записи й зберігає наявні. Повторний імпорт створить дублікати.</p><p class="muted">На iPhone: Safari → Поширити → На початковий екран. Для авторизації та даних потрібен інтернет.</p></section>
 <nav class="nav"><button id="navToday">Сьогодні</button><button id="navCal">Календар</button><button id="navAdd" class="primary">+ Додати</button><button id="navSettings">Налаштування</button></nav></section>
 <dialog id="editor"><form id="form"><h2 id="editTitle">Редагування</h2><label for="date">Дата</label><input id="date" type="date" required><label for="kind">Тип</label><select id="kind"><option value="reel">Рілс</option><option value="post">Допис</option><option value="story">Сторіс</option><option value="note">Нотатка</option></select><label for="title">Заголовок</label><input id="title" required maxlength="200"><label for="text">Готовий текст</label><textarea id="text" maxlength="20000"></textarea><label for="visual">Сценарій / візуал</label><textarea id="visual" maxlength="20000"></textarea><label for="format">Формат / інтерактив</label><input id="format" maxlength="1000"><label for="state">Статус</label><select id="state"><option value="planned">Заплановано</option><option value="working">У роботі</option><option value="ready">Готово</option><option value="published">Опубліковано</option></select><p id="editError" class="error" role="status"></p><div class="row"><button type="submit" class="primary" id="save">Зберегти</button><button type="button" id="cancel">Скасувати</button><button type="button" id="remove" class="danger">Видалити</button></div></form></dialog>
 </main><script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,collection,doc,getDocsFromServer,onSnapshot,setDoc,deleteDoc,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {firebaseConfig} from './config.js';
-const $=id=>document.getElementById(id), kinds={reel:'Рілс',post:'Допис',story:'Сторіс',note:'Нотатка'}, states={planned:'Заплановано',working:'У роботі',ready:'Готово',published:'Опубліковано'};
-const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date());
-let auth,db,col=null,unsub=null,items=[],editing=null,selected=today(),month=selected.slice(0,7),epoch=0;
-$('start').value=today();
-const say=t=>$('sync').textContent=t, gate=t=>$('gateMsg').textContent=t;
-function clear(){if(unsub)unsub();unsub=null;col=null;items=[];editing=null;$('app').hidden=true;$('gate').hidden=false;$('items').replaceChildren();$('calendar').replaceChildren();$('form').reset();$('file').value='';if($('editor').open)$('editor').close();}
+import {kinds, states, fields, clean, iso, valid, planRows} from './planner.js';
+import {watchPlanner} from './session.js';
+
+const $ = id => document.getElementById(id);
+const today = () => iso(new Date());
+let db, api, col = null, items = [], editing = null, selected = today(), month = selected.slice(0, 7);
+$('start').value = today();
+const say = t => $('sync').textContent = t;
+function status(message, canLogin) {
+  $('gateMsg').textContent = message;
+  $('login').disabled = !canLogin;
+}
+function clear() {
+  col = null;
+  editing = null;
+  items = [];
+  $('app').hidden = true;
+  $('gate').hidden = false;
+  $('items').replaceChildren();
+  $('calendar').replaceChildren();
+  $('form').reset();
+  for (const id of ['search', 'filter', 'file']) $(id).value = '';
+  for (const id of ['posts', 'stories', 'progress', 'month', 'listTitle', 'editError', 'sync', 'importStatus']) $(id).textContent = '';
+  if ($('editor').open) $('editor').close();
+  selected = today();
+  month = selected.slice(0, 7);
+  $('start').value = selected;
+}
 function el(tag,t,cls){const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e}
 function btn(t,fn){const b=el('button',t);b.type='button';b.addEventListener('click',fn);return b}
 function render(){const m=items.filter(x=>x.date?.startsWith(month)), planned=m.filter(x=>x.kind!=='note');$('posts').textContent=m.filter(x=>['reel','post'].includes(x.kind)).length;$('stories').textContent=m.filter(x=>x.kind==='story').length;$('progress').textContent=(planned.length?Math.round(100*planned.filter(x=>x.state==='published').length/planned.length):0)+'%';const [y,n]=month.split('-').map(Number),first=new Date(y,n-1,1);$('month').textContent=first.toLocaleDateString('uk-UA',{month:'long',year:'numeric'});const c=$('calendar');c.replaceChildren();for(const w of ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'])c.append(el('div',w,'weekday'));for(let i=0;i<(first.getDay()+6)%7;i++)c.append(el('span'));for(let i=1;i<=new Date(y,n,0).getDate();i++){const date=iso(new Date(y,n-1,i)), count=m.filter(x=>x.date===date).length,b=btn(String(i),()=>{selected=date;render();});if(count)b.append(el('small',String(count)+' запис.'));if(date===selected)b.classList.add('active');c.append(b)}$('listTitle').textContent=selected?new Date(selected+'T12:00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long'}):'Увесь місяць';const q=$('search').value.toLowerCase(),f=$('filter').value,list=m.filter(x=>(!selected||x.date===selected)&&(!f||x.kind===f)&&(!q||[x.title,x.text,x.visual].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind)||a.title.localeCompare(b.title));$('items').replaceChildren();if(!list.length)$('items').append(el('p','Немає записів. Додай власну ідею або імпортуй план.','muted'));for(const x of list){const card=el('article',undefined,'card'),top=el('div',undefined,'row spread');top.append(el('span',(kinds[x.kind]||x.kind)+' · '+x.date,'pill'),el('span',states[x.state]||'Заплановано','muted'));card.append(top,el('h2',x.title));if(x.format)card.append(el('p',x.format,'muted'));if(x.visual)card.append(el('p',x.visual,'content muted'));if(x.text)card.append(el('p',x.text,'content'));const r=el('div',undefined,'row');r.append(btn('Редагувати',()=>edit(x)),btn('Копіювати',async()=>{try{await navigator.clipboard.writeText(x.text||'');say('Скопійовано')}catch{say('Не вдалося скопіювати. Виділи текст вручну.')}}));card.append(r);$('items').append(card)}}
 function edit(x){if(!col)return;editing=x?.id||null;$('editTitle').textContent=x?'Редагування':'Новий запис';$('date').value=x?.date||selected||today();$('kind').value=x?.kind||'reel';$('title').value=x?.title||'';$('text').value=x?.text||'';$('visual').value=x?.visual||'';$('format').value=x?.format||'';$('state').value=x?.state||'planned';$('remove').hidden=!x;$('editError').textContent='';$('editor').showModal()}
-function valid(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(Date.parse(x.date))&&Object.hasOwn(kinds,x.kind)&&Object.hasOwn(states,x.state)&&typeof x.title==='string'&&x.title.trim()&&x.title.length<=200&&['text','visual','format'].every(k=>typeof x[k]==='string'&&x[k].length<=(k==='format'?1000:20000))}
-function clean(x){return Object.fromEntries(['date','kind','title','text','visual','format','state'].map(k=>[k,x[k]]))}
-$('form').onsubmit=async e=>{e.preventDefault();if(!col)return;const x=Object.fromEntries(['date','kind','title','text','visual','format','state'].map(k=>[k,$(k).value]));if(!valid(x))return;$('save').disabled=true;try{await setDoc(editing?doc(col,editing):doc(col),{...x,updatedAt:serverTimestamp()});$('editor').close();say('Збережено у хмарі')}catch(e){$('editError').textContent='Не збережено: '+e.code}finally{$('save').disabled=false}};
-$('cancel').onclick=()=>$('editor').close();$('remove').onclick=async()=>{if(!col||!editing||!confirm('Видалити цей запис?'))return;try{await deleteDoc(doc(col,editing));$('editor').close()}catch(e){$('editError').textContent='Не видалено: '+e.code}};
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  if (!col || $('save').disabled) return;
+  const target = col;
+  const row = Object.fromEntries(fields.map(k => [k, $(k).value]));
+  if (!valid(row)) {
+    $('editError').textContent = 'Перевір дату та заголовок.';
+    return;
+  }
+  $('save').disabled = true;
+  try {
+    const ref = editing ? api.doc(target, editing) : api.doc(target);
+    await api.setDoc(ref, {...row, updatedAt: api.serverTimestamp()});
+    if (target !== col) return;
+    $('editor').close();
+    say('Збережено у хмарі');
+  } catch {
+    if (target === col) $('editError').textContent = 'Не вдалося зберегти запис. Перевір доступ і з’єднання.';
+  } finally {
+    $('save').disabled = false;
+  }
+};
+$('cancel').onclick = () => $('editor').close();
+$('remove').onclick = async () => {
+  if (!col || !editing || !confirm('Видалити цей запис?')) return;
+  const target = col;
+  try {
+    await api.deleteDoc(api.doc(target, editing));
+    if (target === col) $('editor').close();
+  } catch {
+    if (target === col) $('editError').textContent = 'Не вдалося видалити запис.';
+  }
+};
 function move(n){const [y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+n,1)).slice(0,7);selected=null;render()}
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('all').onclick=()=>{selected=null;render()};$('today').onclick=()=>{selected=today();month=selected.slice(0,7);render();$('itemsSection').scrollIntoView({behavior:'smooth'})};$('navToday').onclick=()=>$('today').click();$('navCal').onclick=()=>$('calendarSection').scrollIntoView({behavior:'smooth'});$('navSettings').onclick=()=>$('settings').scrollIntoView({behavior:'smooth'});$('add').onclick=$('navAdd').onclick=()=>edit();$('filter').onchange=$('search').oninput=render;
-$('importBtn').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f||!col)return;const target=col;try{if(f.size>3000000)throw Error('Файл завеликий');const v=JSON.parse(await f.text());if(!Array.isArray(v.items)||v.items.length>400||!v.items.length)throw Error('Очікується файл Content Studio з 1–400 записами');const base=$('start').value;const rows=v.items.map(x=>{if(Number.isInteger(x.offset)&&x.offset>=0&&x.offset<30){const d=new Date(base+'T12:00:00');d.setDate(d.getDate()+x.offset);return clean({...x,date:iso(d)})}return clean(x)});if(!rows.every(valid))throw Error('Некоректні записи або дата');if(!confirm('Додати '+rows.length+' записів до планера?'))return;if(target!==col)throw Error('Сесія змінилась');const batch=writeBatch(db);for(const x of rows)batch.set(doc(target),{...x,updatedAt:serverTimestamp()});await batch.commit();say('Імпортовано '+rows.length+' записів');if(base){selected=base;month=base.slice(0,7);render()}}catch(e){say('Імпорт не виконано: '+e.message)}finally{$('file').value=''}};
-$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,items:items.map(clean)},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='content-studio-private-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
-try{if(!firebaseConfig?.apiKey||!firebaseConfig?.projectId)throw Error('Firebase ще не підключено. Потрібно заповнити config.js.');const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);await setPersistence(auth,browserLocalPersistence);$('login').disabled=false;gate('Увійди у свій дозволений Google-акаунт.');$('login').onclick=async()=>{try{$('login').disabled=true;const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await signInWithPopup(auth,p)}catch(e){gate('Вхід не виконано: '+e.code)}finally{$('login').disabled=false}};$('logout').onclick=async()=>{clear();await signOut(auth)};onAuthStateChanged(auth,async u=>{const token=++epoch;clear();if(!u)return;gate('Перевіряємо доступ…');try{if(!u.emailVerified)throw Error('Непідтверджена пошта');const target=collection(db,'studios',u.uid,'items');const snap=await getDocsFromServer(target);if(token!==epoch)return;col=target;items=snap.docs.map(d=>({...d.data(),id:d.id}));$('app').hidden=false;$('gate').hidden=true;say('Підключено до хмари');render();unsub=onSnapshot(target,{includeMetadataChanges:true},s=>{if(token!==epoch)return;items=s.docs.map(d=>({...d.data(),id:d.id}));say(s.metadata.hasPendingWrites?'Збереження…':s.metadata.fromCache?'Немає зв’язку з хмарою':'Синхронізовано');render()},async e=>{clear();await signOut(auth);gate('Доступ закрито: '+e.code)})}catch(e){if(token!==epoch)return;clear();await signOut(auth);gate(e.code==='permission-denied'?'Доступ заборонено. Обери дозволений акаунт.':'Не вдалося перевірити доступ: '+(e.code||e.message))}})}catch(e){gate(e.message);$('login').disabled=true}
+$('importBtn').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file || !col) return;
+  const target = col;
+  const report = text => {
+    if (target === col) $('importStatus').textContent = text;
+  };
+  $('importBtn').disabled = true;
+  try {
+    if (file.size > 3000000) throw Error('Файл завеликий.');
+    const plan = JSON.parse(await file.text());
+    if (target !== col) return;
+    const rows = planRows(plan, $('start').value);
+    const dates = rows.map(row => row.date).sort();
+    if (!confirm('Додати записи (' + rows.length + ') за період ' + dates[0] + ' – ' + dates.at(-1) + '?')) return;
+    const batch = api.writeBatch(db);
+    for (const row of rows) batch.set(api.doc(target), {...row, updatedAt: api.serverTimestamp()});
+    report('Зберігаємо записи…');
+    await batch.commit();
+    if (target !== col) return;
+    selected = dates[0];
+    month = selected.slice(0, 7);
+    render();
+    report('Імпортовано записів — ' + rows.length + '.');
+  } catch (error) {
+    report(error instanceof SyntaxError ? 'Не вдалося прочитати JSON.' :
+      error.code ? 'Імпорт не виконано. Перевір доступ і з’єднання.' : error.message);
+  } finally {
+    $('file').value = '';
+    $('importBtn').disabled = false;
+  }
+};
+$('exportBtn').onclick=()=>{if(!col)return;const blob=new Blob([JSON.stringify({version:1,items:items.map(clean)},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='content-studio-private-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+
+async function start() {
+  const {firebaseConfig} = await import('./config.js');
+  if (!['apiKey', 'projectId', 'appId', 'authDomain'].every(key => firebaseConfig?.[key])) {
+    status('Планер ще не під’єднано до Firebase. Вхід тимчасово недоступний.', false);
+    return;
+  }
+  const sdk = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const [appSDK, authSDK, firestoreSDK] = await Promise.all([
+    import(sdk + 'firebase-app.js'), import(sdk + 'firebase-auth.js'), import(sdk + 'firebase-firestore.js')
+  ]);
+  const app = appSDK.initializeApp(firebaseConfig);
+  const auth = authSDK.initializeAuth(app, {
+    persistence: authSDK.browserSessionPersistence,
+    popupRedirectResolver: authSDK.browserPopupRedirectResolver
+  });
+  api = firestoreSDK;
+  db = api.getFirestore(app);
+  const provider = new authSDK.GoogleAuthProvider();
+  provider.setCustomParameters({prompt: 'select_account'});
+  $('login').onclick = async () => {
+    status('Чекаємо на вхід через Google…', false);
+    try {
+      await authSDK.signInWithPopup(auth, provider);
+    } catch (error) {
+      if (auth.currentUser) return;
+      const messages = {
+        'auth/popup-closed-by-user': 'Вхід скасовано. Можна спробувати знову.',
+        'auth/popup-blocked': 'Дозволь спливні вікна для цього сайту й повтори вхід.',
+        'auth/unauthorized-domain': 'Цей домен ще не додано до дозволених у Firebase.',
+        'auth/operation-not-allowed': 'Вхід через Google ще не ввімкнено у Firebase.',
+        'auth/network-request-failed': 'Перевір підключення до інтернету.'
+      };
+      status(messages[error.code] || 'Вхід не виконано. Спробуй ще раз.', true);
+    }
+  };
+  const logout = watchPlanner({
+    auth, db, reset: clear, status,
+    api: {collection: api.collection, onSnapshot: api.onSnapshot,
+      signOut: authSDK.signOut, onAuthStateChanged: authSDK.onAuthStateChanged},
+    show(target, records, message) {
+      col = target;
+      items = records;
+      say(message);
+      render();
+      $('app').hidden = false;
+      $('gate').hidden = true;
+    }
+  });
+  $('logout').onclick = () => logout();
+}
+
+start().catch(() => {
+  clear();
+  status('Не вдалося завантажити Firebase. Перевір підключення й онови сторінку.', false);
+});
 </script></body></html>

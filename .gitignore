@@ -1,0 +1,13 @@
+# Local CLI state and credential files
+.firebase/
+*-debug.log*
+.env*
+*.local.*
+*service-account*.json
+*firebase-adminsdk*.json
+*credentials*.json
+node_modules/
+
+# Content Studio exports and the original plan are private.
+content-studio-private*
+**/private/

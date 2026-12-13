@@ -1,0 +1,44 @@
+rules_version = '2';
+// settings/owner: private admin-managed record. Required email (string),
+// optional uid (string) to pin the account after the first successful login.
+// studios/{uid}/items/{itemId}: date (local YYYY-MM-DD), kind, state, title,
+// text, visual, format (all required strings) and updatedAt (server timestamp).
+// The owner is the UID in the path. There is no editable ownership field.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isOwner(uid) {
+      let owner = get(/databases/$(database)/documents/settings/owner).data;
+      return request.auth.uid == uid
+        && owner.email is string
+        && owner.email == request.auth.token.email
+        && (!('uid' in owner) || owner.uid == uid);
+    }
+
+    function isValidItem(d) {
+      let fields = ['date', 'kind', 'state', 'title', 'text', 'visual', 'format', 'updatedAt'];
+      return d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+        && d.date is string && d.date.size() == 10
+        && d.date.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && d.kind in ['reel', 'post', 'story', 'note']
+        && d.state in ['planned', 'working', 'ready', 'published']
+        && d.title is string && d.title.size() <= 200 && d.title.trim().size() > 0
+        && d.text is string && d.text.size() <= 20000
+        && d.visual is string && d.visual.size() <= 20000
+        && d.format is string && d.format.size() <= 1000
+        && d.updatedAt is timestamp && d.updatedAt == request.time;
+    }
+
+    match /studios/{uid}/items/{itemId} {
+      allow read, delete: if isAuthenticated() && isOwner(uid);
+      allow create, update: if isAuthenticated() && isOwner(uid)
+        && isValidItem(request.resource.data);
+    }
+    // All other paths, including settings/owner, are denied to clients.
+  }
+}
