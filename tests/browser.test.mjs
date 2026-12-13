@@ -77,6 +77,10 @@ test('Google popup, denial, owner sync, import, edit, reload and logout', {timeo
   await page.locator('#title').fill('Edited item');
   await page.locator('#save').click();
   await page.locator('#editor').waitFor({state: 'hidden'});
+  const completed = page.locator('#items article').filter({has: page.getByRole('heading', {name: 'Edited item', exact: true})}).getByRole('checkbox');
+  await completed.check();
+  await page.locator('#progressCount').filter({hasText: 'Опубліковано 1 із'}).waitFor();
+  await page.locator('#sync').filter({hasText: 'Синхронізовано'}).waitFor();
   await page.reload();
   await workspace.waitFor();
   // Navigate from the actual current month to the fixed test month.
@@ -85,6 +89,10 @@ test('Google popup, denial, owner sync, import, edit, reload and logout', {timeo
   for (let i = 0; i < Math.abs(change); i++) await page.locator(change < 0 ? '#prev' : '#next').click();
   await page.locator('#all').click();
   await page.getByText('Edited item', {exact: true}).waitFor();
+  assert.ok(await completed.isChecked());
+  await completed.uncheck();
+  await page.locator('#progressCount').filter({hasText: 'Опубліковано 0 із'}).waitFor();
+  await page.locator('#sync').filter({hasText: 'Синхронізовано'}).waitFor();
   await page.locator('#logout').click();
   await page.locator('#login:enabled').waitFor();
   assert.ok(await workspace.isHidden());
