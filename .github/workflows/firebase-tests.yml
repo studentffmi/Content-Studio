@@ -2,6 +2,7 @@ name: Firebase checks
 on:
   push:
     paths:
+      - 'index.html'
       - 'firestore.rules'
       - 'firebase.json'
       - 'session.js'
@@ -28,5 +29,5 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: TZ=Europe/Kyiv node --test tests/planner.test.mjs
-      - run: npm install --ignore-scripts --no-save --no-package-lock @firebase/rules-unit-testing@latest
-      - run: npx -y firebase-tools@latest emulators:exec --only firestore --project demo-content-studio "node --test tests/firestore.test.mjs"
+      - run: npm install --ignore-scripts --no-save --no-package-lock @firebase/rules-unit-testing@latest playwright-core@latest
+      - run: npx -y firebase-tools@latest emulators:exec --only firestore,auth --project demo-content-studio "node --test --test-concurrency=1 tests/firestore.test.mjs tests/browser.test.mjs"
